@@ -224,7 +224,7 @@ function HoldingForm({ state, onDone }: { state: { mode: "add" } | { mode: "edit
     >
       {!edit && (
         <div>
-          <label className="label mb-1.5 block">Asset</label>
+          <div className="label mb-1.5 block">Asset</div>
           {sec ? (
             <div className="flex items-center justify-between rounded-xl border border-line bg-elevated px-3 py-2 text-sm">
               <span><span className="font-mono font-semibold">{sec.symbol}</span> <span className="text-muted">· {sec.name}</span></span>
