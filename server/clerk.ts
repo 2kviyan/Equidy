@@ -1,3 +1,4 @@
+import { TokenVerificationError } from "@clerk/backend/errors";
 import { appUrl, getEnv } from "./env.js";
 import type { SessionUser } from "./auth.js";
 
@@ -71,7 +72,9 @@ const BAD_TOKEN_REASONS: ReadonlySet<string> = new Set([
 /** True when Clerk itself rejected the token or user (a bad sign-in), as opposed to an outage or misconfiguration. */
 export function isClerkRejection(err: unknown): boolean {
   const e = err as { name?: string; reason?: unknown } | null;
-  if (e?.name === "TokenVerificationError") return typeof e.reason === "string" && BAD_TOKEN_REASONS.has(e.reason);
+  // Clerk's error class never sets `name` (it stays "Error"), so match the class itself or its constructor name.
+  const isTokenError = err instanceof TokenVerificationError || /TokenVerificationError$/.test(e?.constructor?.name ?? "") || e?.name === "TokenVerificationError";
+  if (isTokenError) return typeof e?.reason === "string" && BAD_TOKEN_REASONS.has(e.reason);
   return isClerkNotFound(err);
 }
 

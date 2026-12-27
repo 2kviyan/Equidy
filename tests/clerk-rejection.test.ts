@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { TokenVerificationError } from "@clerk/backend/errors";
 import { isClerkRejection } from "../server/clerk";
 
 describe("isClerkRejection", () => {
@@ -7,9 +8,14 @@ describe("isClerkRejection", () => {
     expect(isClerkRejection(err)).toBe(true);
   });
 
+  it("recognises a real TokenVerificationError instance (which does not set name)", () => {
+    const err = new TokenVerificationError({ reason: "token-expired", message: "expired" });
+    expect(isClerkRejection(err)).toBe(true);
+  });
+
   it("does not hide Clerk outages or misconfiguration behind a 401", () => {
     for (const reason of ["jwk-remote-failed-to-load", "jwk-failed-to-resolve", "secret-key-invalid", "jwk-local-missing"]) {
-      const err = Object.assign(new Error("clerk"), { name: "TokenVerificationError", reason });
+      const err = new TokenVerificationError({ reason, message: "clerk" });
       expect(isClerkRejection(err)).toBe(false);
     }
   });
