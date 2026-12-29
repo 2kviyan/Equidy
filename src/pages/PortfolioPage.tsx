@@ -41,6 +41,7 @@ export function PortfolioPage() {
   );
   // A newly chosen column starts largest first; pressing it again reverses it.
   const sortBy = (key: SortKey) => setSort({ key, dir: sort.key === key ? (-sort.dir as 1 | -1) : -1 });
+  const sortState = (key: SortKey): "ascending" | "descending" | "none" => (sort.key !== key ? "none" : sort.dir === 1 ? "ascending" : "descending");
   // The benchmark ends on its live price too, so both lines cover the same span.
   const benchSeries = useMemo(() => {
     const s = series.length ? sliceRange(bench, range).slice(-series.length) : [];
@@ -112,13 +113,13 @@ export function PortfolioPage() {
               <table className="w-full min-w-[760px] text-sm">
                 <thead>
                   <tr className="border-y border-line bg-elevated/50 text-left text-xs text-muted">
-                    <Th onClick={() => setSort({ key: "symbol", dir: sort.key === "symbol" ? (-sort.dir as 1 | -1) : 1 })}>Asset</Th>
+                    <Th sorted={sortState("symbol")} onClick={() => setSort({ key: "symbol", dir: sort.key === "symbol" ? (-sort.dir as 1 | -1) : 1 })}>Asset</Th>
                     <th className="px-4 py-2.5 text-right font-medium">Shares</th>
                     <th className="px-4 py-2.5 text-right font-medium">Avg cost (USD)</th>
                     <th className="px-4 py-2.5 text-right font-medium">Price (USD)</th>
-                    <Th right onClick={() => sortBy("dayChangePct")}>Today</Th>
-                    <Th right onClick={() => sortBy("value")}>Value</Th>
-                    <Th right onClick={() => sortBy("pnlPct")}>P/L</Th>
+                    <Th right sorted={sortState("dayChangePct")} onClick={() => sortBy("dayChangePct")}>Today</Th>
+                    <Th right sorted={sortState("value")} onClick={() => sortBy("value")}>Value</Th>
+                    <Th right sorted={sortState("pnlPct")} onClick={() => sortBy("pnlPct")}>P/L</Th>
                     <th className="px-4 py-2.5 text-right font-medium">Weight</th>
                     <th className="w-20 px-4 py-2.5" />
                   </tr>
@@ -137,9 +138,9 @@ export function PortfolioPage() {
   );
 }
 
-function Th({ children, onClick, right }: { children: React.ReactNode; onClick: () => void; right?: boolean }) {
+function Th({ children, onClick, right, sorted }: { children: React.ReactNode; onClick: () => void; right?: boolean; sorted: "ascending" | "descending" | "none" }) {
   return (
-    <th className={cn("px-4 py-2.5 font-medium", right && "text-right")}>
+    <th aria-sort={sorted} className={cn("px-4 py-2.5 font-medium", right && "text-right")}>
       <button onClick={onClick} className={cn("inline-flex items-center gap-1 hover:text-fg", right && "flex-row-reverse")}>
         {children} <ArrowUpDown className="h-3 w-3 opacity-60" />
       </button>
