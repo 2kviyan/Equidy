@@ -114,7 +114,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   // Rendered on <body>: inside an animated page, "fixed" would be relative to the page rather than the screen.
   return createPortal(
     <div className="fixed inset-0 z-[70] overflow-y-auto">
-      <div className="fixed inset-0 bg-black/35" onClick={onClose} />
+      <div className="fixed inset-0 bg-black/35" aria-hidden="true" onClick={onClose} />
       <div className="pointer-events-none flex min-h-full items-center justify-center p-4">
         <div ref={ref} role="dialog" aria-modal aria-labelledby={titleId} className="card pointer-events-auto relative w-full max-w-md p-5 animate-fade-up">
           <div className="mb-4 flex items-center justify-between">
