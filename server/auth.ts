@@ -380,7 +380,10 @@ authRouter.post("/delete", asyncHandler(async (req, res) => {
     // The tombstone is the only way to revoke the user's other sessions, so it must not fail silently:
     // retry once, and if it still fails return an error with the session intact so the user can retry
     // (every step above is idempotent).
-    await markUserDeleted(user.id).catch(() => markUserDeleted(user.id));
+    await markUserDeleted(user.id).catch((err) => {
+      console.warn("[equidy] tombstone write failed, retrying:", (err as Error).message);
+      return markUserDeleted(user.id);
+    });
     // The account is gone at this point, so the final sweep is best-effort: failing it must not report
     // the deletion as failed. Log and report instead.
     try {
