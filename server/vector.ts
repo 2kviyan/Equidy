@@ -73,7 +73,7 @@ export async function relevantHeadlines(question: string, news: Headline[]): Pro
   if (!vectorEnabled() || !question.trim()) return "";
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    const timeout = new Promise<string>((resolve) => { timer = setTimeout(() => resolve(""), TIME_LIMIT_MS); });
+    const timeout = new Promise<string>((resolve) => { timer = setTimeout(() => { console.warn("[equidy] semantic news search timed out"); resolve(""); }, TIME_LIMIT_MS); });
     return await Promise.race([search(question, news), timeout]);
   } catch (err) {
     console.warn("[equidy] semantic news search unavailable:", (err as Error).message);
