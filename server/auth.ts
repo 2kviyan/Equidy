@@ -319,7 +319,7 @@ authRouter.post("/reset", express.json(), async (req, res) => {
 });
 
 // Exchanges a verified Clerk token for Equidy's normal session cookie.
-authRouter.post("/clerk", express.json(), async (req, res) => {
+authRouter.post("/clerk", express.json(), asyncHandler(async (req, res) => {
   if (!clerkEnabled()) return void res.status(404).json({ error: "That sign-in method isn't available." });
   try {
     await rateLimit(`clerk:${ipKey(req.ip)}`, 30);
@@ -349,7 +349,7 @@ authRouter.post("/clerk", express.json(), async (req, res) => {
     await reportError(err, "POST /api/auth/clerk");
     res.status(503).json({ error: "Sign-in is temporarily unavailable. Please try again shortly." });
   }
-});
+}));
 
 const DELETE_REQUESTS_PER_IP = 5;
 const OAUTH_STARTS_PER_IP = 30;
