@@ -27,7 +27,10 @@ async function embed(texts: string[]): Promise<number[][]> {
     body: JSON.stringify({ requests: texts.map((text) => ({ model, content: { parts: [{ text }] }, outputDimensionality: DIMENSIONS })) }),
   });
   if (!res.ok) throw new Error(`Embedding failed with status ${res.status}`);
-  const json = (await res.json()) as { embeddings: { values: number[] }[] };
+  const json = (await res.json()) as { embeddings?: { values: number[] }[] };
+  if (!Array.isArray(json.embeddings) || json.embeddings.length !== texts.length) {
+    throw new Error("Embedding response did not match the request");
+  }
   return json.embeddings.map((e) => e.values);
 }
 
