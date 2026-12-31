@@ -381,7 +381,7 @@ authRouter.post("/delete", asyncHandler(async (req, res) => {
     // retry once, and if it still fails return an error with the session intact so the user can retry
     // (every step above is idempotent).
     await markUserDeleted(user.id).catch((err) => {
-      console.warn("[equidy] tombstone write failed, retrying:", (err as Error).message);
+      console.warn("[equidy] tombstone write failed, retrying:", err instanceof Error ? err.message : String(err));
       return markUserDeleted(user.id);
     });
     // The account is gone at this point, so the final sweep is best-effort: failing it must not report
