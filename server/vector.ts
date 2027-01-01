@@ -9,6 +9,7 @@ import { hasGeminiKey } from "./gemini.js";
 const DIMENSIONS = 768;
 const TOP_K = 5;
 const TIME_LIMIT_MS = 2000;
+const EMBED_TIMEOUT_MS = 10_000; // upper bound so an abandoned embed call cannot hang
 const MAX_HEADLINES = 20;
 const MAX_REMEMBERED = 2000;
 
@@ -25,10 +26,15 @@ async function embed(texts: string[]): Promise<number[][]> {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY ?? "" },
     body: JSON.stringify({ requests: texts.map((text) => ({ model, content: { parts: [{ text }] }, outputDimensionality: DIMENSIONS })) }),
+    signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`Embedding failed with status ${res.status}`);
   const json = (await res.json()) as { embeddings?: { values: number[] }[] };
-  if (!Array.isArray(json.embeddings) || json.embeddings.length !== texts.length) {
+  if (
+    !Array.isArray(json.embeddings) ||
+    json.embeddings.length !== texts.length ||
+    !json.embeddings.every((e) => Array.isArray(e?.values) && e.values.length === DIMENSIONS)
+  ) {
     throw new Error("Embedding response did not match the request");
   }
   return json.embeddings.map((e) => e.values);
