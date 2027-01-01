@@ -86,7 +86,9 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const closeRef = useRef(onClose);
-  closeRef.current = onClose; // callers pass inline handlers; keep the latest without re-running the effect
+  // Callers pass inline handlers; keep the latest without re-running the main effect.
+  // Synced in an effect (declared first, so it runs first) rather than during render.
+  useEffect(() => { closeRef.current = onClose; });
   useEffect(() => {
     if (!open) return;
     const dialog = ref.current;
