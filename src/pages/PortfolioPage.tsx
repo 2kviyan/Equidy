@@ -27,6 +27,7 @@ export function PortfolioPage() {
 
   const rows = useMemo(() => positions(holdings, prices), [holdings, prices]);
   const total = summarize(rows);
+  // historyVersion is a deliberate invalidation key: history lives in a module cache the callbacks read.
   const hist = useMemo(() => portfolioHistory(holdings), [holdings, historyVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   const bench = useMemo(() => benchmarkHistory(), [historyVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   const series = useMemo(() => {
