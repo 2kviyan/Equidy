@@ -28,6 +28,7 @@ export interface SessionUser {
 }
 
 const APP_URL = appUrl();
+const TOMBSTONE_RETRY_DELAY_MS = 250;
 const SECURE = APP_URL.startsWith("https://");
 const SESSION_COOKIE = "equidy_session";
 const SESSION_DAYS = 30;
@@ -380,8 +381,10 @@ authRouter.post("/delete", asyncHandler(async (req, res) => {
     // The tombstone is the only way to revoke the user's other sessions, so it must not fail silently:
     // retry once, and if it still fails return an error with the session intact so the user can retry
     // (every step above is idempotent).
-    await markUserDeleted(user.id).catch((err) => {
-      console.warn("[equidy] tombstone write failed, retrying:", err instanceof Error ? err.message : String(err));
+    await markUserDeleted(user.id).catch(async (err) => {
+      console.warn("[equidy] tombstone write failed, retrying:", err instanceof Error ? (err.stack ?? err.message) : String(err));
+      // Brief backoff: an immediate retry usually hits the same transient fault.
+      await new Promise((resolve) => setTimeout(resolve, TOMBSTONE_RETRY_DELAY_MS));
       return markUserDeleted(user.id);
     });
     // The account is gone at this point, so the final sweep is best-effort: failing it must not report
