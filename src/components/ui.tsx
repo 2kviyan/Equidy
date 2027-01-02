@@ -121,7 +121,7 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
         <div ref={ref} role="dialog" aria-modal aria-labelledby={titleId} className="card pointer-events-auto relative w-full max-w-md p-5 animate-fade-up">
           <div className="mb-4 flex items-center justify-between">
             <h2 id={titleId} className="text-base font-semibold">{title}</h2>
-            <button className="btn-ghost -mr-2 p-1.5" onClick={onClose} aria-label="Close"><X className="h-4 w-4" /></button>
+            <button type="button" className="btn-ghost -mr-2 p-1.5" onClick={onClose} aria-label="Close"><X className="h-4 w-4" /></button>
           </div>
           {children}
         </div>
