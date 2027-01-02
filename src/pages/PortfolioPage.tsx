@@ -15,7 +15,7 @@ type SortKey = "value" | "pnlPct" | "dayChangePct" | "symbol";
 
 export function PortfolioPage() {
   const holdings = usePortfolio((s) => s.holdings);
-  const { removeHolding } = usePortfolio();
+  const removeHolding = usePortfolio((s) => s.removeHolding);
   const prices = useMarket((s) => s.prices);
   const historyVersion = useMarket((s) => s.historyVersion);
   const navigate = useNavigate();
@@ -202,7 +202,8 @@ function HoldingModal({ state, onClose }: { state: { mode: "add" } | { mode: "ed
 }
 
 function HoldingForm({ state, onDone }: { state: { mode: "add" } | { mode: "edit"; h: Holding }; onDone: () => void }) {
-  const { addHolding, updateHolding } = usePortfolio();
+  const addHolding = usePortfolio((s) => s.addHolding);
+  const updateHolding = usePortfolio((s) => s.updateHolding);
   const prices = useMarket((s) => s.prices);
   const edit = state.mode === "edit" ? state.h : null;
   const [sec, setSec] = useState<Security | null>(edit ? BY_SYMBOL[edit.symbol] : null);
